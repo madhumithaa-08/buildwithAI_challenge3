@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPulse - 8-Bit Retro Carbon Dashboard</title>
+    <!-- Google Fonts for Retro Style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="crt-filter">
+    <div class="arcade-cabinet">
+        <!-- Arcade Header -->
+        <header class="arcade-header">
+            <div class="header-decor left-decor">● ● ●</div>
+            <h1 class="game-title blink-text">ECO-PULSE</h1>
+            <div class="header-decor right-decor">● ● ●</div>
+        </header>
+
+        <!-- Main Screen -->
+        <main class="arcade-screen">
+            <!-- Scanline / Glass overlay for CRT look -->
+            <div class="scanlines"></div>
+            
+            <!-- City Viewport -->
+            <section class="game-viewport-container">
+                <div id="city-viewport" class="city-viewport polluted-state">
+                    <div class="viewport-overlay">
+                        <div class="stage-label" id="stage-display">STAGE: 1 - INDUSTRIAL WASTELAND</div>
+                        <div class="score-display">
+                            <div>CARBON HP: <span id="carbon-hp-value">450</span> kg</div>
+                            <div>ECO XP: <span id="eco-xp-value">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Onboarding Wizard / Dialogue Box (RPG Style) -->
+            <section id="onboarding-panel" class="rpg-dialogue-box">
+                <div class="character-portrait">
+                    <span class="avatar">👨‍🔬</span>
+                    <span class="char-name">PROF. GREEN</span>
+                </div>
+                <div class="dialogue-content">
+                    <p id="dialogue-text">WELCOME, ENVIRONMENTAL REBEL! OUR CITY IS IN RUINS... SMOG, INDUSTRIAL WASTE, AND DEAD TREES ARE EVERYWHERE. TO SAVE IT, WE MUST CALCULATE YOUR INITIAL FOOTPRINT! CHOOSE YOUR REGION TO START THE QUEST...</p>
+                    
+                    <!-- Wizard Steps -->
+                    <div id="wizard-form" class="wizard-container">
+                        <!-- Step 1: Energy & State -->
+                        <div class="wizard-step active" id="step-1">
+                            <label for="state-select">SELECT YOUR POWER GRID REGION (INDIA):</label>
+                            <select id="state-select" class="retro-input">
+                                <option value="delhi">DELHI (COAL-DOMINANT - 0.82 kg/kWh)</option>
+                                <option value="maharashtra">MAHARASHTRA (MIXED FUEL - 0.75 kg/kWh)</option>
+                                <option value="tamilnadu">TAMIL NADU (HIGH WIND/SOLAR - 0.62 kg/kWh)</option>
+                                <option value="himachal">HIMACHAL PRADESH (HYDRO-DOMINANT - 0.10 kg/kWh)</option>
+                            </select>
+                            <label for="electricity-input">MONTHLY ELECTRICITY USE (IN kWh / UNITS):</label>
+                            <input type="number" id="electricity-input" class="retro-input" min="0" placeholder="e.g. 250" value="250">
+                            <button class="retro-btn next-btn" data-next="step-2">NEXT &gt;&gt;</button>
+                        </div>
+
+                        <!-- Step 2: Transit -->
+                        <div class="wizard-step" id="step-2">
+                            <label for="vehicle-select">YOUR PRIMARY MODE OF TRANSIT:</label>
+                            <select id="vehicle-select" class="retro-input">
+                                <option value="petrol-car">PETROL CAR</option>
+                                <option value="diesel-car">DIESEL CAR</option>
+                                <option value="ev">ELECTRIC VEHICLE (EV)</option>
+                                <option value="public">PUBLIC METRO / BUS</option>
+                                <option value="bicycle">BICYCLE / WALKING</option>
+                            </select>
+                            <label for="distance-input">ESTIMATED DAILY TRAVEL (IN KM):</label>
+                            <input type="number" id="distance-input" class="retro-input" min="0" placeholder="e.g. 20" value="20">
+                            <button class="retro-btn prev-btn" data-prev="step-1">&lt;&lt; BACK</button>
+                            <button class="retro-btn next-btn" data-next="step-3">NEXT &gt;&gt;</button>
+                        </div>
+
+                        <!-- Step 3: Diet & Shopping -->
+                        <div class="wizard-step" id="step-3">
+                            <label for="diet-select">YOUR DIETARY PREFERENCE:</label>
+                            <select id="diet-select" class="retro-input">
+                                <option value="meat-heavy">MEAT HEAVY</option>
+                                <option value="vegetarian">VEGETARIAN</option>
+                                <option value="vegan">VEGAN</option>
+                            </select>
+                            <label for="shopping-input">NEW CLOTHES / GADGETS BOUGHT PER MONTH:</label>
+                            <input type="number" id="shopping-input" class="retro-input" min="0" placeholder="e.g. 3" value="3">
+                            <button class="retro-btn prev-btn" data-prev="step-2">&lt;&lt; BACK</button>
+                            <button id="calculate-btn" class="retro-btn finish-btn">CALCULATE FOOTPRINT!</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Dashboard Interface (Hidden until onboarding completes) -->
+            <section id="dashboard-panel" class="dashboard-grid hidden">
+                <!-- Left Panel: Retro Stats & Comparisons -->
+                <div class="retro-card stats-card">
+                    <h2 class="card-title">STATUS PANEL</h2>
+                    <div class="stat-group">
+                        <div class="stat-label">CARBON HP: <span id="stat-carbon">450</span> kg CO2/mo</div>
+                        <div class="progress-bar-container">
+                            <div id="carbon-bar" class="progress-bar danger" style="width: 90%;"></div>
+                        </div>
+                        <div class="stat-caption">TARGET: 150 kg CO2/mo</div>
+                    </div>
+
+                    <div class="stat-group">
+                        <div class="stat-label">ECO XP: <span id="stat-xp">0</span></div>
+                        <div class="progress-bar-container">
+                            <div id="xp-bar" class="progress-bar success" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-group">
+                        <div class="stat-label">DAILY STREAK: <span id="stat-streak">0</span> 🔥</div>
+                    </div>
+
+                    <h3 class="subsection-title">REAL-WORLD IMPACT</h3>
+                    <ul class="impact-list">
+                        <li>🌳 <span id="impact-trees" class="neon-text">245</span> TREES NEEDED/YEAR</li>
+                        <li>✈️ <span id="impact-flights" class="neon-text">5.4</span> FLIGHTS TO NY/YEAR</li>
+                        <li>📱 <span id="impact-charges" class="neon-text">90K</span> PHONE CHARGES/MONTH</li>
+                    </ul>
+                </div>
+
+                <!-- Middle Panel: Quest Log (Daily Challenges) -->
+                <div class="retro-card quests-card">
+                    <h2 class="card-title">DAILY QUESTS</h2>
+                    <p class="subtitle">COMPLETE QUESTS TO RESTORE THE CITY!</p>
+                    <div id="quest-list" class="quest-list">
+                        <!-- Quests will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <!-- Right Panel: AI Eco-Sage terminal -->
+                <div class="retro-card terminal-card">
+                    <h2 class="card-title">ECO-SAGE AI</h2>
+                    <div class="terminal-container">
+                        <div id="terminal-output" class="terminal-output">
+                            <div class="terminal-line system-msg">ECO-SAGE v1.0 INITIALIZED.</div>
+                            <div class="terminal-line system-msg">TYPE "help" TO VIEW CODES OR ASK QUESTIONS ABOUT DECREASING EMISSIONS.</div>
+                        </div>
+                        <div class="terminal-input-row">
+                            <span class="prompt-char">&gt;</span>
+                            <input type="text" id="terminal-input" class="terminal-input" placeholder="Type command or question..." autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Arcade Footer controls -->
+        <footer class="arcade-controls">
+            <button id="sfx-toggle" class="control-btn sound-btn">🔊 SFX ON</button>
+            <div class="joystick-plate">
+                <div class="joystick-ball"></div>
+            </div>
+            <button id="reset-game-btn" class="control-btn reset-btn">⚠️ RESET CITY</button>
+        </footer>
+    </div>
+    
+    <script src="app.js" defer></script>
+</body>
+</html>
